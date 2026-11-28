@@ -1,4 +1,4 @@
-tensorflow==2.21.0
-streamlit>=1.32
-numpy
-pillow
+tensorflow-cpu==2.18.0
+streamlit==1.41.1
+numpy==1.26.4
+pillow==11.0.0
