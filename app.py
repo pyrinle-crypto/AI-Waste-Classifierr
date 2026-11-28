@@ -1,4 +1,3 @@
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
@@ -12,7 +11,9 @@ st.set_page_config(
     layout="centered"
 )
 
-PROJECT = "/content/drive/MyDrive/AI_Waste_Classifier"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "models", "best_model.keras")
+LABELS_PATH = os.path.join(BASE_DIR, "models", "labels.json")
 
 st.title("♻️ AI Waste Classifier")
 st.write("AI-powered waste classification system")
@@ -20,11 +21,11 @@ st.caption("Classify waste into Plastic, Paper and Metal")
 
 @st.cache_resource
 def load_model():
-    model = tf.keras.models.load_model(
-        os.path.join(PROJECT, "models/best_model.keras")
-    )
-    with open(os.path.join(PROJECT, "models/labels.json")) as f:
+    model = tf.keras.models.load_model(MODEL_PATH)
+
+    with open(LABELS_PATH, "r") as f:
         labels = json.load(f)
+
     return model, labels
 
 try:
@@ -48,25 +49,29 @@ guidance = {
 if uploaded_file:
     image = Image.open(uploaded_file).convert("RGB")
 
-    st.image(image, caption="Uploaded image", use_container_width=True)
+    st.image(
+        image,
+        caption="Uploaded image",
+        use_container_width=True
+    )
 
     if st.button("Classify Waste", type="primary"):
+
         with st.spinner("AI is analyzing the image..."):
+
             resized = image.resize((224, 224))
             array = np.array(resized, dtype=np.float32)
             array = np.expand_dims(array, axis=0)
 
             predictions = model.predict(array, verbose=0)[0]
-            index = int(np.argmax(predictions))
 
+            index = int(np.argmax(predictions))
             category = labels[index]
             confidence = float(predictions[index]) * 100
 
         st.success("Classification completed!")
-
         st.subheader("Prediction: " + category)
         st.metric("Confidence", f"{confidence:.2f}%")
-
         st.progress(float(predictions[index]))
 
         st.info(guidance.get(category, "Please check the waste category."))
